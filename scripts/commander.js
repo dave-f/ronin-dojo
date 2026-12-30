@@ -123,6 +123,10 @@ function Commander (client) {
     this._docs.textContent = this.getDocs()
   }
 
+  this.setReadout = function (msg) {
+    this._docs.textContent = msg
+  }
+
   // Injection
 
   this.cache = this._input.value

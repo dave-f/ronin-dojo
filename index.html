@@ -583,6 +583,20 @@ function Client () {
       this.surface.clearGuide()
       this.surface.drawGuide(shape)
     }
+    this.commander.setReadout(this.readout(pos))
+  }
+  this.readout = (pos) => {
+    const x = Math.floor(pos.x)
+    const y = Math.floor(pos.y)
+    if (this.mouseOrigin) { return this.readoutRect(pos) }
+    const frame = this.surface.getFrame()
+    const pixel = this.bindings.animate ? null : this.surface.context.getImageData(x, y, 1, 1).data
+    const color = pixel && pixel[3] > 0 ? ' #' + [pixel[0], pixel[1], pixel[2]].map((v) => v.toString(16).padStart(2, '0')).join('') : ''
+    return `x ${x} y ${y}${color} (${Math.round(frame.w)}x${Math.round(frame.h)})`
+  }
+  this.readoutRect = (pos) => {
+    const o = this.mouseOrigin
+    return `rect ${Math.round(o.x)} ${Math.round(o.y)} ${Math.round(pos.x - o.x)} ${Math.round(pos.y - o.y)}`
   }
   this.onMouseUp = (e, id = 'mouse-up') => {
     const pos = { x: e.offsetX * this.surface.ratio, y: e.offsetY * this.surface.ratio }
@@ -592,6 +606,7 @@ function Client () {
     }
     if (this.mouseOrigin) {
       this.commander.commit(shape, true, e.which !== 1)
+      if (pos.x !== this.mouseOrigin.x || pos.y !== this.mouseOrigin.y) { this.log(this.readoutRect(pos)) }
     }
     this.mouseOrigin = null
     this.surface.clearGuide()
@@ -601,6 +616,7 @@ function Client () {
   }
   this.onMouseOut = (e) => {
     this.mouseOrigin = null
+    this.commander.setStatus()
   }
   this.parseFile = (file) => {
     if (file.name.indexOf('.lisp') > -1) {
@@ -611,7 +627,7 @@ function Client () {
       img.onload = () => {
         this.cache.set(file.name, img)
         this.commander.injectPath(file.name)
-        this.log('Loaded ' + file.name)
+        this.log(`${file.name} ${img.width}x${img.height}. Ctrl+Enter to run.`)
       }
       img.src = URL.createObjectURL(file)
     } else {
@@ -777,6 +793,9 @@ function Commander (client) {
       this._log.textContent = `${msg}`
     }
     this._docs.textContent = this.getDocs()
+  }
+  this.setReadout = function (msg) {
+    this._docs.textContent = msg
   }
   this.cache = this._input.value
   this.capture = function () {

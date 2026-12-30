@@ -38,6 +38,8 @@ Based on upstream commit `270ffe0`.
 
 - The script autosaves in the browser and is restored, but not run, on reload.
 - Alt+Enter runs only the selected text.
+- Hovering over the canvas shows the position, colour and canvas size. Dragging shows the rect.
+- Dropping an image shows its size.
 - `;` comments work after code, and on the last line.
 - Re-indent keeps your line breaks, so it no longer pulls code into comments.
 - The `blur` kernel is symmetrical.
