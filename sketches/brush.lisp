@@ -1,0 +1,37 @@
+; Brush: a photo repainted in strokes that follow its edges, big ones first.
+; Paste this in, drop a photo on the window, then Ctrl+Enter.
+(def photo (open $path 4))
+(def strokes (list))
+; Ronin has no atan2 or abs, so borrow them from the browser
+(def atan2 (get (get (js) "Math") "atan2"))
+(def abs (get (get (js) "Math") "abs"))
+(defn light (x y)
+  (lum (pick (rect (floor x) (floor y) 6 6))))
+(defn layer (count length width)
+  (each (range 1 count)
+    (λ (i)
+      (def x (random 0 (sub photo:w 6)))
+      (def y (random 0 (sub photo:h 6)))
+      (def c (pick (rect (floor x) (floor y) 6 6)))
+      ; Brush along the edge: at right angles to the change in light
+      (def dx (sub (light (add x 10) y) (light (sub x 10) y)))
+      (def dy (sub (light x (add y 10)) (light x (sub y 10))))
+      (def a (if (gt (add (abs dx) (abs dy)) 10)
+        (add (atan2 dy dx) (div PI 2))
+        (add 0.7 (sin (mul x 0.004)) (cos (mul y 0.005)))))
+      (def ox (mul length (cos a)))
+      (def oy (mul length (sin a)))
+      (def mark (line (sub x ox) (sub y oy) (add x ox) (add y oy)))
+      (def j (random -14 14))
+      (set mark "size" (random (mul width 0.6) width)
+        "tint" (color
+          (floor (clamp (add c:r j) 0 255))
+          (floor (clamp (add c:g j) 0 255))
+          (floor (clamp (add c:b j) 0 255)) 0.85))
+      (push strokes mark))))
+; Read the whole photo first, as drawing covers it up
+(layer 14000 38 26)
+(layer 14000 20 11)
+(layer 30000 10 5)
+(fill photo "#2a2730")
+(each strokes (λ (mark) (stroke mark mark:tint mark:size)))
