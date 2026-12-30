@@ -20,12 +20,13 @@ Click an image for its script.
 <tr>
 <td width="33%"><a href="sketches/cmyk.lisp"><img src="sketches/images/cmyk.jpg" alt="Girl with a Pearl Earring in four-colour print dots"></a><br><code>cmyk</code></td>
 <td width="33%"><a href="sketches/misprint.lisp"><img src="sketches/images/misprint.jpg" alt="The same painting with its ink colours out of line"></a><br><code>misprint</code></td>
+<td width="33%"><a href="sketches/brush.lisp"><img src="sketches/images/brush.jpg" alt="The same painting redone in short brush strokes"></a><br><code>brush</code></td>
 </tr>
 </table>
 
-`enso`, `mountains` and `flow` are different on every run.
+`enso`, `mountains`, `flow` and `brush` are different on every run.
 
-`cmyk` and `misprint` redraw a photo, as do `brush` and `engraving`: paste in the script, drop an image on the window, then press Ctrl+Enter. The one shown is Vermeer's *Girl with a Pearl Earring* (`sketches/images/vermeer.jpg`), public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg).
+`cmyk`, `misprint` and `brush` redraw a photo, as does `engraving`, and `crop` just crops one: paste in the script, drop an image on the window, then press Ctrl+Enter. The one shown is Vermeer's *Girl with a Pearl Earring* (`sketches/images/vermeer.jpg`), public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg).
 
 ## Use
 
