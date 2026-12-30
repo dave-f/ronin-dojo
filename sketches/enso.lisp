@@ -1,0 +1,31 @@
+; Enso: one brushed circle. Every run is a new stroke.
+(resize 800 800)
+(fill (rect 0 0 800 800) "#f3ecdd")
+(def start (random 1.4 2))
+(def sweep (random 5.6 6))
+(def wobble (random 0 6.28))
+; Where bristle b (-1 to 1) is at time t (0 to 1) along the stroke
+(defn brush (b t)
+  (def wide (mul 46 (min 1 (add 0.5 (mul t 6))) (sub 1 (mul 0.4 t))))
+  (def r (add 250 (mul 14 (sin (add wobble (mul t 5)))) (mul t -22) (mul b wide)))
+  (def a (add start (mul sweep t)))
+  (pos (add 400 (mul r (cos a))) (add 390 (mul r (sin a)))))
+(defn bristle (b from to)
+  (stroke
+    (map (range from to 0.006) (λ (t) (brush b t)))
+    (hsl 30 10 (random 6 20) (random 0.5 0.95))
+    (random 0.5 2)))
+; Each bristle runs out of ink at its own point, then skips along the paper
+(each (range -1 1 0.007)
+  (λ (b)
+    ((def edge (mul b b))
+     (def ink (sub (random 0.5 1.25) (mul 0.25 edge)))
+     (bristle b (random 0 (add 0.008 (mul 0.02 edge))) (min ink (random 0.97 1)))
+     (each (range (add ink 0.03) 0.95 0.07)
+       (λ (t)
+         (if (gt (random) (mul t 0.75))
+           (bristle b t (add t (random 0.02 0.07)))))))))
+; Seal
+(fill (rect 648 676 52 52) "#b8321f")
+(stroke (rect 655 683 38 38) "#f3ecdd" 2)
+(stroke (circle 674 702 10) "#f3ecdd" 3)

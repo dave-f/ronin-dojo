@@ -1,0 +1,48 @@
+; Mountains: ink ranges fading into mist. Every run is a new view.
+(resize 1200 800)
+(fill (rect 0 0 1200 800)
+  (gradient (line 0 0 0 800) ("#e9dcc3" "#f2d3b3" "#f6ead8")))
+; Sun
+(def sun-x (random 300 900))
+(each (range 1 24)
+  (λ (i) (fill (circle sun-x 250 (add 92 (mul i 7))) (hsl 14 85 62 0.016))))
+(fill (circle sun-x 250 92) "#d8432b")
+; Ranges, far to near
+(def layers 7)
+(each (range 0 (sub layers 1))
+  (λ (n)
+    ((def near (div n (sub layers 1)))
+     (def base (add 330 (mul n 68)))
+     (def tall (sub 150 (mul near 50)))
+     (def p1 (random 0 100))
+     (def p2 (random 0 100))
+     (def p3 (random 0 100))
+     (def ridge (map (range 0 1200 3)
+       (λ (x)
+         (pos x
+           (sub base
+             (mul tall (sin (add p1 (mul x 0.0043))))
+             (mul tall 0.45 (sin (add p2 (mul x 0.0117))))
+             (mul tall 0.16 (sin (add p3 (mul x 0.031))))
+             (mul tall 0.06 (sin (add p1 (mul x 0.083))))
+             (random 0 (add 1 (mul near 4))))))))
+     (def light (sub 70 (mul near 58)))
+     (fill (cons ridge (pos 1200 800) (pos 0 800))
+       (gradient (line 0 (sub base tall) 0 (add base 190))
+         ((hsl 205 (add 16 (mul near 14)) light 0.95)
+          (hsl 30 45 (sub 88 (mul near 55)) 0.95)))))))
+; Birds
+(def bx (add sun-x (random -150 90)))
+(each (range 1 6)
+  (λ (i)
+    ((def x (add bx (mul i 26) (random -8 8)))
+     (def y (add 165 (mul i 9) (random -14 14)))
+     (def s (random 6 11))
+     (stroke
+       (poly
+         (pos (sub x s) (sub y (mul s 0.5)))
+         (pos (sub x (mul s 0.4)) (sub y (mul s 0.6)))
+         (pos x y)
+         (pos (add x (mul s 0.4)) (sub y (mul s 0.6)))
+         (pos (add x s) (sub y (mul s 0.5))))
+       "#2b2a2c" 1.8))))
