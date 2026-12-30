@@ -17,9 +17,15 @@ Click an image for its script.
 <td width="33%"><a href="sketches/seigaiha.lisp"><img src="sketches/images/seigaiha.jpg" alt="Japanese wave pattern in teal to indigo"></a><br><code>seigaiha</code></td>
 <td width="33%"><a href="sketches/phyllotaxis.lisp"><img src="sketches/images/phyllotaxis.jpg" alt="A sunflower spiral of coloured dots"></a><br><code>phyllotaxis</code></td>
 </tr>
+<tr>
+<td width="33%"><a href="sketches/cmyk.lisp"><img src="sketches/images/cmyk.jpg" alt="Girl with a Pearl Earring in four-colour print dots"></a><br><code>cmyk</code></td>
+<td width="33%"><a href="sketches/misprint.lisp"><img src="sketches/images/misprint.jpg" alt="The same painting with its ink colours out of line"></a><br><code>misprint</code></td>
+</tr>
 </table>
 
 `enso`, `mountains` and `flow` are different on every run.
+
+`cmyk` and `misprint` redraw a photo, as do `brush` and `engraving`: paste in the script, drop an image on the window, then press Ctrl+Enter. The one shown is Vermeer's *Girl with a Pearl Earring* (`sketches/images/vermeer.jpg`), public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg).
 
 ## Use
 
