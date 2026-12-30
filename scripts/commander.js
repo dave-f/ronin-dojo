@@ -35,21 +35,47 @@ function Commander (client) {
 
   this.start = function () {
     this.show()
+    window.addEventListener('pagehide', this.autosave)
+    const saved = this.autosaved()
+    if (saved) {
+      // Not run automatically, so a script that hangs can't lock you out on reload
+      this._input.value = saved
+      this.setStatus('Restored your last script. Ctrl+Enter to run it.')
+      return
+    }
     this._input.value = this.splash
     setTimeout(() => { this.eval() }, 1000)
     this.setStatus('Ready.')
   }
 
+  // Autosave
+
+  this.autosave = () => {
+    const value = this._input.value
+    try {
+      if (value.trim() === '' || value === this.splash) {
+        localStorage.removeItem('ronin-script')
+      } else {
+        localStorage.setItem('ronin-script', value)
+      }
+    } catch (err) { console.warn('Commander', 'Could not autosave', err) }
+  }
+
+  this.autosaved = () => {
+    try { return localStorage.getItem('ronin-script') } catch (err) { return null }
+  }
+
   this.eval = (txt = this._input.value) => {
+    this.autosave()
     if (this._input.value.indexOf('$') > -1) { txt = this.clean(txt) }
     client.bindings = {}
-    client.lain.run(`(${txt})`)
+    client.lain.run(`(${txt}\n)`)
     this.feedback()
   }
 
   this.evalSelection = () => {
-    const value = this._input.value.substr(this._input.selectionStart, this._input.selectionEnd)
-    client.lain.run(`(${value})`)
+    const value = this._input.value.substring(this._input.selectionStart, this._input.selectionEnd)
+    client.lain.run(`(${value}\n)`)
     this.feedback()
   }
 
@@ -73,6 +99,7 @@ function Commander (client) {
   }
 
   this.onInput = () => {
+    this.autosave()
     this.setStatus()
   }
 
@@ -226,7 +253,8 @@ function Commander (client) {
 
   this.lint = function () {
     const value = this._input.value
-    if (value.split('(').length !== value.split(')').length) {
+    const code = stripLISP(value)
+    if (code.split('(').length !== code.split(')').length) {
       return client.log('Uneven number of parens.')
     }
     this._input.value = lintLISP(value)
@@ -246,32 +274,23 @@ function Commander (client) {
   (svg 140 140 logo-path) "black" 7)`
 }
 
+// Blank out strings and comments, so only real parens are counted
+function stripLISP (str) {
+  return str.replace(/"[^"]*"|;[^\n]*/g, (m) => { return m.replace(/[^\n]/g, '_') })
+}
+
+// Re-indent by paren depth. Keeps line breaks, comments and multi-line strings as written.
 function lintLISP (str) {
-  // cleanup
-  let val = str.replace(/\n/g, '').replace(/ \)/g, ')').replace(/ +(?= )/g, '').replace(/\( \(/g, '((').replace(/\) \)/g, '))').trim()
-  // begin
+  const code = stripLISP(str).split('\n')
   let depth = 0
-  for (let i = 0; i < val.length; i++) {
-    const c = val.charAt(i)
-    depth += c === '(' ? 1 : c === ')' ? -1 : 0
-    // Pad comments
-    if (c === ';') {
-      const indent = '\n' + ('  '.repeat(depth))
-      val = [val.slice(0, i), `${indent}`, val.slice(i)].join('')
-      i += indent.length
-    }
-    // Don't pad when closing on next char
-    if (c === '(' && val.charAt(i + 1) !== ')') {
-      const indent = '\n' + ('  '.repeat(depth - 1))
-      val = [val.slice(0, i), `${indent}`, val.slice(i)].join('')
-      i += indent.length
-    }
-    // Add linebreak after paren at depth 0
-    if (c === ')' && depth === 0) {
-      val = [val.slice(0, i), ')\n', val.slice(i + 1)].join('')
-    }
-  }
-  // Space out comments
-  val = val.split('\n').map((line) => { return line.substr(0, 2) === '; ' ? `\n${line}\n` : line }).join('\n')
-  return val.trim()
+  let offset = 0
+  return str.split('\n').map((line, i) => {
+    const inString = (str.slice(0, offset).replace(/"[^"]*"|;[^\n]*/g, '').indexOf('"') > -1)
+    offset += line.length + 1
+    const closing = code[i].trim().match(/^\)*/)[0].length
+    const indent = '  '.repeat(Math.max(0, depth - closing))
+    for (const c of code[i]) { depth += c === '(' ? 1 : c === ')' ? -1 : 0 }
+    if (inString) { return line }
+    return line.trim() === '' ? '' : indent + line.trim()
+  }).join('\n').trim()
 }

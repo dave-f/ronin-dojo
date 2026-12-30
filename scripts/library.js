@@ -600,7 +600,7 @@ function Library (client) {
   this.blur = () => { // Returns the blur kernel.
     return [[1, 2, 1],
       [2, 4, 2],
-      [1, 2, 2]]
+      [1, 2, 1]]
   }
 
   this.sharpen = () => { // Returns the sharpen kernel.

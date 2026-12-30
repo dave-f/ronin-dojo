@@ -151,7 +151,8 @@ function Lain (lib = {}) {
   }
 
   const tokenize = function (input) {
-    const i = input.replace(/^[\s]*;.*\n?/gm, '').split('"')
+    // Strip comments, leaving any ; inside a string alone
+    const i = input.replace(/"[^"]*"|;[^\n]*/g, (m) => { return m[0] === ';' ? '' : m }).split('"')
     return i.map(function (x, i) {
       return i % 2 === 0 ? x.replace(/\(/g, ' ( ').replace(/\)/g, ' ) ') : x.replace(/ /g, '!ws!')
     }).join('"').trim().split(/\s+/).map(function (x) { return x.replace(/!ws!/g, ' ') })
