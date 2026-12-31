@@ -107,7 +107,7 @@
 (def d10 (both (map (range 0 4)
   (λ (k) (list (mul (cos (rad 43)) (cos (rad (mul 72 k)))) (sin (rad 43)) (mul (cos (rad 43)) (sin (rad (mul 72 k)))))))))
 ; Light, from the upper left
-(def lamp (unit (list -0.62 0.85 -0.28)))
+(def lamp (unit (list -0.62 1.6 -0.28)))
 ; Part of the way from one position to another
 (defn blend-pos (a b t) (pos (add (get a "x") (mul t (sub (get b "x") (get a "x")))) (add (get a "y") (mul t (sub (get b "y") (get a "y"))))))
 ; Round off the corners of a flat shape
@@ -241,7 +241,7 @@
 (draw-die -4.4 -0.45 1.12 (rad -14) d12 (list "2" "10" "1" "4" "8" "7" "11" "3" "12" "9." "5" "6.") 0.8 "#fff4ea")
 (draw-die -1.35 0.35 1.05 (rad 24) d10 (list "0" "8" "6." "2" "4" "9." "1" "3" "7" "5") 0.95 "#fffbe0")
 (draw-die 1.5 -0.3 1.05 (rad 10) d6 (list "2" "4" "6." "5" "3" "1") 1.25 "#fff0e4")
-(draw-die 4.4 0.45 0.98 (rad -12) d8 (list "7" "1" "6." "4" "2" "8" "3" "5") 1.1 "#ffc06a")
+(draw-die 4.6 0.7 0.98 (rad -12) d8 (list "7" "1" "6." "4" "2" "8" "3" "5") 1.1 "#ffc06a")
 ; Lamplight, falling off to the corners
 (def g ((method "createRadialGradient") 440 560 120 540 680 960))
 (def stop (js-bind (get g "addColorStop") g))
