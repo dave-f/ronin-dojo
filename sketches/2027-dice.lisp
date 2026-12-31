@@ -5,7 +5,7 @@
 (def away 26)
 (def zoom 2230)
 (resize 1080 1350)
-; Camera. x runs across the table, y is up, z runs away from us.
+; Camera: x runs across, y is up, z goes into the picture.
 (defn turned (x z) (add (mul x (sin yaw)) (mul z (cos yaw))))
 (defn p3 (x y z)
   (def k (div zoom (sub (add away (mul (turned x z) (cos tilt))) (mul (sub y 1) (sin tilt)))))
